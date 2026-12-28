@@ -331,7 +331,7 @@ def get_koji_load(koji_session, all_arches, arches):
     noarch = 'noarch' in arches
     if noarch:
         arches = all_arches
-    channel = koji_session.getChannel('default')
+    channel = koji_session.getChannel(get_config('koji_config.load_channel', 'default'))
     hosts = koji_session.listHosts(list(arches), channel['id'], enabled=True)
     min_load = 1
     max_load = 0

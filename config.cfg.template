@@ -41,6 +41,8 @@ config = {
         # architectures in default channel. If the value is higher than
         # load_thresholds, no builds will be submitted
         "load_threshold": 0.5,
+        # koji channel used for load calculation
+        "load_channel": "default",
         # koji task priority (to make it lower than tasks of regular users)
         "task_priority": 30,
         # time in seconds after Koji tasks are canceled by Koschei

@@ -17,6 +17,7 @@
 # Author: Mikolaj Izdebski <mizdebsk@redhat.com>
 
 import koji
+from mock import Mock, patch
 
 from test.common import AbstractTest, my_vcr, with_koji_cassette
 from koschei.backend import koji_util
@@ -47,6 +48,19 @@ class KojiUtilLoadTest(AbstractTest):
     def test_koji_load_arm(self):
         load = koji_util.get_koji_load(self.session, self.all_arches, ['armv7hl'])
         self.assertAlmostEqual(0.8958, load, 4)
+
+    @patch('koschei.backend.koji_util.get_config', return_value='v11-build')
+    def test_koji_load_custom_channel(self, get_config_mock):
+        koji_session = Mock()
+        koji_session.getChannel.return_value = {'id': 42}
+        koji_session.listHosts.return_value = [
+            {'arches': 'x86_64', 'capacity': 10.0, 'task_load': 2.5, 'ready': True},
+        ]
+        load = koji_util.get_koji_load(koji_session, ['x86_64'], ['x86_64'])
+        get_config_mock.assert_called_once_with('koji_config.load_channel', 'default')
+        koji_session.getChannel.assert_called_once_with('v11-build')
+        koji_session.listHosts.assert_called_once_with(['x86_64'], 42, enabled=True)
+        self.assertAlmostEqual(0.25, load, 4)
 
 
 class KojiArchesTest(AbstractTest):
